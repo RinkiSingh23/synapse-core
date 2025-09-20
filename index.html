@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Automated Attendance & Productivity</title>
+	<link rel="stylesheet" href="style.css">
+	<!-- QR code scanner library -->
+	<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+<body>
+	<div id="login-container">
+		<h2>Login</h2>
+		<button onclick="showLogin('student')">Student Login</button>
+		<button onclick="showLogin('teacher')">Teacher Login</button>
+		<div id="student-login" class="login-form" style="display:none;">
+			<h3>Student Login</h3>
+			<select id="student-id">
+				<option value="student1">Upasana</option>
+				<option value="student2">Rinki</option>
+				<option value="student3">Nandini</option>
+				<option value="student4">Aditya</option>
+				<option value="student5">Shubham</option>
+				<option value="student6">Anshika</option>
+				<option value="student7">Abhika</option>
+				<option value="student8">Yashi</option>
+				<option value="student9">Shaurya</option>
+				<option value="student10">Vikas</option>
+			</select>
+			<input type="password" id="student-password" placeholder="Password (12345)" onkeydown="if(event.key==='Enter'){login('student');}">
+			<button onclick="login('student')">Login</button>
+		</div>
+		<div id="teacher-login" class="login-form" style="display:none;">
+			<h3>Teacher Login</h3>
+			<select id="teacher-id">
+				<option value="teacher1">Meghna Tyagi - Maths (BCS-303)</option>
+				<option value="teacher2">Rishabh Raj Chaudhary - Laser (BOE-312)</option>
+				<option value="teacher3">Divya - DSA (BCS-302)</option>
+				<option value="teacher4">Saurabh - Python (BCC-302)</option>
+				<option value="teacher5">Neeraj - UHVPE (BVE-301)</option>
+				<option value="teacher6">Shahanawaz - COA</option>
+			</select>
+			<input type="password" id="teacher-password" placeholder="Password (12345)" onkeydown="if(event.key==='Enter'){login('teacher');}">
+			<button onclick="login('teacher')">Login</button>
+		</div>
+	</div>
+
+	<div id="student-dashboard" style="display:none;">
+		<h2>Student Dashboard</h2>
+		<button onclick="logout()">Logout</button>
+		<div style="margin-bottom:10px; color:#1976d2;">
+			<strong>Username:</strong> student1<br>
+			<strong>Password:</strong> 12345
+		</div>
+		<div class="section" style="background:#e3f2fd; margin-bottom:20px;">
+			<h3>Check-In Option</h3>
+			<div id="teacher-qr-for-student">
+				<!-- Teacher's QR will be shown here for student to scan -->
+			</div>
+			<div id="qr-instructions" style="margin:10px 0; color:#1976d2;">
+				<p>Scan the QR code using your device camera. If you are on a laptop and can't scan the screen, you can upload the QR image below.</p>
+			</div>
+			<div id="qr-reader" style="width:300px;"></div>
+			<input type="file" id="qr-file-input" accept="image/*" style="margin:10px 0;">
+			<button onclick="scanQRFromFile()">Scan QR from Image</button>
+			<div id="attendance-status"></div>
+			<div id="celebration" style="display:none;text-align:center;margin:10px 0;font-size:22px;color:#43a047;"></div>
+			<div id="qr-timer" style="margin-top:10px;"></div>
+			<div id="gps-status" style="margin-top:10px;"></div>
+			<button onclick="checkLocation()" style="margin-top:10px;">Verify GPS Location</button>
+		</div>
+		<h3>Productivity Stats</h3>
+		<div id="productivity-stats">
+			<!-- Productivity stats will be shown here -->
+		</div>
+		<h3>Attendance Percentage</h3>
+		<div id="attendance-percentage"></div>
+		<h3>Assignments</h3>
+		<div id="assignment-section">
+			<ul id="assignment-list">
+				<li>Assignment 1: Submit attendance project report</li>
+				<li>Assignment 2: Complete productivity analysis</li>
+				<li>Assignment 3: Research QR code security</li>
+			</ul>
+		</div>
+	</div>
+
+	<div id="teacher-dashboard" style="display:none;">
+		<h2>Teacher Dashboard</h2>
+		<button onclick="logout()">Logout</button>
+		<div style="margin-bottom:10px; color:#1976d2;">
+			<strong>Username:</strong> teacher1<br>
+			<strong>Password:</strong> 12345
+		</div>
+		<button onclick="showStudentDashboardForTeacher()">View Student Dashboard</button>
+		<div id="student-dashboard-preview" style="display:none; margin-top:20px;">
+			<h3>Student Dashboard Preview</h3>
+			<div id="student-dashboard-preview-content"></div>
+			<button onclick="hideStudentDashboardPreview()">Close Preview</button>
+		</div>
+		<h3>Generate Attendance QR</h3>
+	<button onclick="generateQRForToday()">Generate QR for Today</button>
+	<div id="teacher-qr"></div>
+	<h3>Set Campus GPS Location & QR Expiry</h3>
+	<label for="campus-lat">Latitude:</label>
+	<input type="number" id="campus-lat" step="0.000001" value="28.7495">
+	<label for="campus-lng">Longitude:</label>
+	<input type="number" id="campus-lng" step="0.000001" value="77.7702">
+	<label for="gps-radius">GPS Radius (meters):</label>
+	<input type="number" id="gps-radius" step="1" value="300">
+	<label for="qr-expire">QR Expire Time (seconds):</label>
+	<input type="number" id="qr-expire" step="1" value="180">
+	<button onclick="updateCampusLocation()">Update Location & Settings</button>
+	<div id="campus-location-display" style="margin:10px 0;color:#1976d2;"></div>
+		<h3>Attendance Records</h3>
+		<div id="attendance-records">
+			<!-- Attendance records will be shown here -->
+		</div>
+		<h3>Student Productivity</h3>
+		<button onclick="downloadProductivity()" style="margin-bottom:10px;">Download Productivity Data</button>
+		<div id="all-productivity">
+			<!-- Productivity of all students will be shown here -->
+		</div>
+	</div>
+
+	<div id="student-dashboard-for-teacher" style="display:none;">
+		<h2>Student Dashboard (Teacher View)</h2>
+		<button onclick="backToTeacherDashboard()">Back to Teacher Dashboard</button>
+		<div id="teacher-qr-for-student-teacher"></div>
+		<div id="productivity-stats-teacher"></div>
+	</div>
+	<!-- QR code generator library -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+	<script src="scripts.js"></script>
+</body>
+</html>
